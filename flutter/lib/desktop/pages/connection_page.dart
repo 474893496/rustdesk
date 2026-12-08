@@ -118,20 +118,110 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
           ],
         );
 
+    if (isIncomingOnly) {
+      return Obx(() {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final isStopped = _svcStopped.value;
+        final status = stateGlobal.svcStatus.value;
+        final isReady = !isStopped && status == SvcStatus.ready;
+        final isConnecting = !isStopped && status == SvcStatus.connecting;
+
+        final dotColor = isReady
+            ? const Color(0xFF10B981)
+            : (isConnecting
+                ? const Color(0xFFF59E0B)
+                : const Color(0xFFEF4444));
+        final pillBg = isReady
+            ? (isDark ? const Color(0xFF153126) : const Color(0xFFECFDF5))
+            : (isConnecting
+                ? (isDark ? const Color(0xFF332813) : const Color(0xFFFFFBEB))
+                : (isDark ? const Color(0xFF361B1D) : const Color(0xFFFEF2F2)));
+        final pillBorder = dotColor.withOpacity(isDark ? 0.35 : 0.25);
+        final textColor = isReady
+            ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857))
+            : (isConnecting
+                ? (isDark ? const Color(0xFFFCD34D) : const Color(0xFFB45309))
+                : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C)));
+
+        widget.onSvcStatusChanged?.call();
+        final statusText = isStopped
+            ? translate("Service is not running")
+            : status == SvcStatus.connecting
+                ? translate("connecting_status")
+                : status == SvcStatus.notReady
+                    ? translate("not_ready_status")
+                    : translate('Ready');
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: pillBg,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: pillBorder, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dotColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: dotColor.withOpacity(0.45),
+                          blurRadius: 6,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      statusText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isStopped)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: InkWell(
+                  onTap: () async {
+                    await start_service(true);
+                  },
+                  child: Text(
+                    translate("Start service"),
+                    style: TextStyle(
+                      decoration: TextDecoration.underline,
+                      fontSize: 12,
+                      color: textColor,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      });
+    }
+
     return Container(
       height: height,
-      child: Obx(() => isIncomingOnly
-          ? Column(
-              children: [
-                basicWidget(),
-                Align(
-                        child: startServiceWidget(),
-                        alignment: Alignment.centerLeft)
-                    .marginOnly(top: 2.0, left: 22.0),
-              ],
-            )
-          : basicWidget()),
-    ).paddingOnly(right: isIncomingOnly ? 8 : 0);
+      child: Obx(() => basicWidget()),
+    );
   }
 
   _buildConnStatusMsg() {
@@ -282,35 +372,10 @@ class _ConnectionPageState extends State<ConnectionPage>
     }
   }
 
-@override
-Widget build(BuildContext context) {
-  return SizedBox.expand( // ⭐ 强制吃满父级
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        // 背景渐变
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Color(0xFF0E1117),
-                Color(0xFF141824),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
-        ),
-
-        // Logo
-        Image.asset(
-          'assets/obowlb.png',
-          fit: BoxFit.cover,
-        ),
-      ],
-    ),
-  );
-}
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
 
 
   /// Callback for the connect button.
