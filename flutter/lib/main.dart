@@ -157,6 +157,9 @@ void runMainApp(bool startService) async {
   WindowOptions windowOptions = getHiddenTitleBarWindowOptions(
       isMainWindow: true, alwaysOnTop: alwaysOnTop);
   windowManager.waitUntilReadyToShow(windowOptions, () async {
+    if (isWin10) {
+      await windowManager.setAsFrameless();
+    }
     if (bind.isIncomingOnly()) {
       await windowManager.setSize(getIncomingOnlyHomeSize());
     }
