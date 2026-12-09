@@ -25,6 +25,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
+import '../widgets/liquid_glass.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -187,55 +188,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   Widget buildMinimalIncomingPane(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColors = isDark
-        ? const [Color(0xFF1A1715), Color(0xFF231E1A)]
-        : const [Color(0xFFFFFCF7), Color(0xFFF6EFE6)];
-    final cardColor = isDark ? const Color(0xFF2A2521) : Colors.white;
-    final cardBorderColor =
-        isDark ? const Color(0xFF3E362F) : const Color(0xFFEDE2D4);
-    final dividerColor =
-        isDark ? const Color(0xFF3A322B) : const Color(0xFFF2EAE0);
-    final accentColor =
-        isDark ? const Color(0xFFF5A254) : const Color(0xFFE6832E);
-    final accentSoftBg =
-        isDark ? const Color(0xFF3A2D22) : const Color(0xFFFFF3E4);
-    final primaryTextColor =
-        isDark ? const Color(0xFFF7F2EC) : const Color(0xFF2C221B);
-    final secondaryTextColor =
-        isDark ? const Color(0xFFA8998E) : const Color(0xFF8C7B6E);
-    final badgeRingColors = isDark
-        ? const [Color(0xFF3A2D22), Color(0xFF2C231C)]
-        : const [Color(0xFFFFF5E6), Color(0xFFFFE8C8)];
-
-    Widget buildActionButton({
-      required String tooltip,
-      required IconData icon,
-      required VoidCallback onTap,
-      Color? bgColor,
-      Color? iconColor,
-    }) {
-      return Tooltip(
-        message: tooltip,
-        child: Material(
-          color: bgColor ?? accentSoftBg,
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onTap,
-            child: SizedBox(
-              width: 34,
-              height: 34,
-              child: Icon(
-                icon,
-                size: 17,
-                color: iconColor ?? accentColor,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    final c = LiquidGlassColors.of(context);
+    final isDark = c.isDark;
 
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
@@ -243,15 +197,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         builder: (context, model, child) {
           final showOneTime = model.approveMode != 'click' &&
               model.verificationMethod != kUsePermanentPassword;
-          return Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: bgColors,
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
+          return LiquidGlassBackdrop(
             child: Column(
               children: [
                 SingleChildScrollView(
@@ -263,390 +209,381 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                         child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        // Brand Logo & Title
-                        Container(
-                          width: 78,
-                          height: 78,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: badgeRingColors,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            border: Border.all(
-                              color: accentColor.withOpacity(0.28),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: accentColor.withOpacity(isDark ? 0.14 : 0.16),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Image.asset(
-                              'assets/logo.png',
-                              width: 56,
-                              height: 56,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          kCustomWindowTitle,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                            color: primaryTextColor,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: accentSoftBg,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '远程协助被控端 · 安全连接',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: accentColor,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-
-                        // Unified ID & Password Card
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16),
-                          decoration: BoxDecoration(
-                            color: cardColor,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: cardBorderColor, width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: isDark
-                                    ? Colors.black.withOpacity(0.26)
-                                    : const Color(0x146B3A0E),
-                                blurRadius: 18,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // ID Row
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.desktop_windows_rounded,
-                                    size: 14,
-                                    color: accentColor,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    '本机 ID',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: secondaryTextColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: ValueListenableBuilder<TextEditingValue>(
-                                      valueListenable: model.serverId,
-                                      builder: (context, value, _) {
-                                        return Tooltip(
-                                          message: '点击复制 ID',
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(8),
-                                            onTap: () {
-                                              if (value.text.isNotEmpty) {
-                                                Clipboard.setData(ClipboardData(
-                                                    text: value.text));
-                                                showToast(translate("Copied"));
-                                              }
-                                            },
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 2),
-                                              child: Text(
-                                                value.text,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 23,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 1.1,
-                                                  color: primaryTextColor,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  buildActionButton(
-                                    tooltip: '复制 ID',
-                                    icon: Icons.copy_rounded,
-                                    onTap: () {
-                                      if (model.serverId.text.isNotEmpty) {
-                                        Clipboard.setData(ClipboardData(
-                                            text: model.serverId.text));
-                                        showToast(translate("Copied"));
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 13),
-                                child: Divider(
-                                  height: 1,
-                                  thickness: 1,
-                                  color: dividerColor,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Liquid Glass Logo Ring
+                            LiquidGlassCard(
+                              radius: 40,
+                              blur: 14,
+                              padding: const EdgeInsets.all(10),
+                              child: SizedBox(
+                                width: 56,
+                                height: 56,
+                                child: Image.asset(
+                                  'assets/logo.png',
+                                  fit: BoxFit.contain,
                                 ),
                               ),
-
-                              // Password Row
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline_rounded,
-                                    size: 14,
-                                    color: accentColor,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    '临时密码',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: secondaryTextColor,
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(height: 11),
+                            Text(
+                              kCustomWindowTitle,
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color: c.primaryText,
                               ),
-                              const SizedBox(height: 6),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
+                            ),
+                            const SizedBox(height: 5),
+                            LiquidGlassButton(
+                              tone: GlassButtonTone.blue,
+                              radius: 999,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 3.5),
+                              onTap: null,
+                              child: Text(
+                                '极简被控端 · 无感直连已开启',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.accentBlue,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Frosted Liquid Glass Credential Card
+                            LiquidGlassCard(
+                              radius: 18,
+                              blur: 18,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 15),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: ValueListenableBuilder<TextEditingValue>(
-                                      valueListenable: model.serverPasswd,
-                                      builder: (context, value, _) {
-                                        return Tooltip(
-                                          message: showOneTime ? '点击复制密码' : '',
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(8),
-                                            onTap: showOneTime
-                                                ? () {
-                                                    if (value.text.isNotEmpty) {
-                                                      Clipboard.setData(
-                                                          ClipboardData(
-                                                              text: value.text));
-                                                      showToast(
-                                                          translate("Copied"));
-                                                    }
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.desktop_windows_rounded,
+                                        size: 14,
+                                        color: c.accentBlue,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '本机 ID',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.secondaryText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        child: ValueListenableBuilder<
+                                            TextEditingValue>(
+                                          valueListenable: model.serverId,
+                                          builder: (context, value, _) {
+                                            return Tooltip(
+                                              message: '点击复制 ID',
+                                              child: InkWell(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                onTap: () {
+                                                  if (value.text.isNotEmpty) {
+                                                    Clipboard.setData(
+                                                        ClipboardData(
+                                                            text: value.text));
+                                                    showToast(
+                                                        translate("Copied"));
                                                   }
-                                                : null,
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 2),
-                                              child: Text(
-                                                value.text,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 19,
-                                                  fontWeight: FontWeight.w600,
-                                                  letterSpacing: 1.4,
-                                                  color: primaryTextColor,
+                                                },
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          vertical: 2),
+                                                  child: Text(
+                                                    value.text,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 23,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      letterSpacing: 1.1,
+                                                      color: c.primaryText,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  if (showOneTime) ...[
-                                    const SizedBox(width: 8),
-                                    buildActionButton(
-                                      tooltip: '复制密码',
-                                      icon: Icons.copy_rounded,
-                                      onTap: () {
-                                        if (model.serverPasswd.text.isNotEmpty) {
-                                          Clipboard.setData(ClipboardData(
-                                              text: model.serverPasswd.text));
-                                          showToast(translate("Copied"));
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Tooltip(
-                                      message: translate('Refresh Password'),
-                                      child: Container(
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      LiquidGlassButton(
+                                        tooltip: '复制 ID',
+                                        tone: GlassButtonTone.blue,
                                         width: 34,
                                         height: 34,
-                                        decoration: BoxDecoration(
-                                          color: accentSoftBg,
-                                          borderRadius: BorderRadius.circular(10),
+                                        radius: 10,
+                                        padding: EdgeInsets.zero,
+                                        onTap: () {
+                                          if (model.serverId.text.isNotEmpty) {
+                                            Clipboard.setData(ClipboardData(
+                                                text: model.serverId.text));
+                                            showToast(translate("Copied"));
+                                          }
+                                        },
+                                        child: Icon(
+                                          Icons.copy_rounded,
+                                          size: 16,
+                                          color: c.accentBlue,
                                         ),
-                                        child: Center(
-                                          child: AnimatedRotationWidget(
-                                            onPressed: () => bind
-                                                .mainUpdateTemporaryPassword(),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(6),
-                                              child: Icon(
-                                                Icons.refresh_rounded,
-                                                color: accentColor,
-                                                size: 19,
+                                      ),
+                                    ],
+                                  ),
+
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    child: Divider(
+                                      height: 1,
+                                      thickness: 1,
+                                      color: c.divider,
+                                    ),
+                                  ),
+
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.lock_outline_rounded,
+                                        size: 14,
+                                        color: c.accentBlue,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '临时密码',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: c.secondaryText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        child: ValueListenableBuilder<
+                                            TextEditingValue>(
+                                          valueListenable: model.serverPasswd,
+                                          builder: (context, value, _) {
+                                            return Tooltip(
+                                              message:
+                                                  showOneTime ? '点击复制密码' : '',
+                                              child: InkWell(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                onTap: showOneTime
+                                                    ? () {
+                                                        if (value
+                                                            .text.isNotEmpty) {
+                                                          Clipboard.setData(
+                                                              ClipboardData(
+                                                                  text: value
+                                                                      .text));
+                                                          showToast(translate(
+                                                              "Copied"));
+                                                        }
+                                                      }
+                                                    : null,
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          vertical: 2),
+                                                  child: Text(
+                                                    value.text,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 19,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      letterSpacing: 1.4,
+                                                      color: c.primaryText,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      if (showOneTime) ...[
+                                        const SizedBox(width: 8),
+                                        LiquidGlassButton(
+                                          tooltip: '复制密码',
+                                          tone: GlassButtonTone.blue,
+                                          width: 34,
+                                          height: 34,
+                                          radius: 10,
+                                          padding: EdgeInsets.zero,
+                                          onTap: () {
+                                            if (model
+                                                .serverPasswd.text.isNotEmpty) {
+                                              Clipboard.setData(ClipboardData(
+                                                  text:
+                                                      model.serverPasswd.text));
+                                              showToast(translate("Copied"));
+                                            }
+                                          },
+                                          child: Icon(
+                                            Icons.copy_rounded,
+                                            size: 16,
+                                            color: c.accentBlue,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Tooltip(
+                                          message:
+                                              translate('Refresh Password'),
+                                          child: Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                colors: isDark
+                                                    ? const [
+                                                        Color(0x38EC4899),
+                                                        Color(0x22DB2777)
+                                                      ]
+                                                    : const [
+                                                        Color(0xF5FFF3F7),
+                                                        Color(0xE8F9E2EC)
+                                                      ],
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: isDark
+                                                    ? const Color(0x4DF472B6)
+                                                    : const Color(0xC2E4BECF),
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: AnimatedRotationWidget(
+                                                onPressed: () => bind
+                                                    .mainUpdateTemporaryPassword(),
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.all(6),
+                                                  child: Icon(
+                                                    Icons.refresh_rounded,
+                                                    color: c.accentPink,
+                                                    size: 18,
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // One-click Copy Both Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 38,
-                          child: Material(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            child: Ink(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: isDark
-                                      ? const [
-                                          Color(0xFFE89042),
-                                          Color(0xFFD57626),
-                                        ]
-                                      : const [
-                                          Color(0xFFF39C4A),
-                                          Color(0xFFE27C27),
-                                        ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: accentColor.withOpacity(0.28),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
+                                      ],
+                                    ],
                                   ),
                                 ],
                               ),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  final idText = model.serverId.text;
-                                  final pwdText = model.serverPasswd.text;
-                                  final copyText = showOneTime
-                                      ? 'ID: $idText\n密码: $pwdText'
-                                      : 'ID: $idText';
-                                  Clipboard.setData(
-                                      ClipboardData(text: copyText));
-                                  showToast('已复制 ID 和密码');
-                                },
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(
-                                      Icons.content_copy_rounded,
-                                      size: 15,
+                            ),
+
+                            const SizedBox(height: 14),
+
+                            // Primary Glossy Blue Liquid Glass Copy Button
+                            LiquidGlassButton(
+                              tone: GlassButtonTone.primary,
+                              width: double.infinity,
+                              height: 38,
+                              radius: 12,
+                              padding: EdgeInsets.zero,
+                              onTap: () {
+                                final idText = model.serverId.text;
+                                final pwdText = model.serverPasswd.text;
+                                final copyText = showOneTime
+                                    ? 'ID: $idText\n密码: $pwdText'
+                                    : 'ID: $idText';
+                                Clipboard.setData(
+                                    ClipboardData(text: copyText));
+                                showToast('已复制 ID 和密码');
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Icon(
+                                    Icons.content_copy_rounded,
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 7),
+                                  Text(
+                                    '一键复制 ID 和密码',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
+                                      letterSpacing: 0.4,
                                     ),
-                                    SizedBox(width: 7),
-                                    Text(
-                                      '一键复制 ID 和密码',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        letterSpacing: 0.4,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            if (systemError.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              LiquidGlassCard(
+                                radius: 10,
+                                blur: 10,
+                                borderColor: const Color(0x66EF4444),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                child: Text(
+                                  translate(systemError),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFFDC2626),
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
+                            ],
+
+                            const SizedBox(height: 14),
+
+                            // Bottom Ready Status Pill
+                            OnlineStatusWidget(
+                              onSvcStatusChanged: () {
+                                if (isInHomePage()) {
+                                  Future.delayed(
+                                      const Duration(milliseconds: 200), () {
+                                    _updateWindowSize();
+                                  });
+                                }
+                              },
                             ),
-                          ),
+                          ],
                         ),
-
-                        if (systemError.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF2F2),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: const Color(0xFFFECACA)),
-                            ),
-                            child: Text(
-                              translate(systemError),
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFFB91C1C),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-
-                        const SizedBox(height: 14),
-
-                        // Bottom Ready Status Indicator
-                        OnlineStatusWidget(
-                          onSvcStatusChanged: () {
-                            if (isInHomePage()) {
-                              Future.delayed(
-                                  const Duration(milliseconds: 200), () {
-                                _updateWindowSize();
-                              });
-                            }
-                          },
-                        ),
-                      ],
-                    ),
                       ),
                     ),
                   ),
