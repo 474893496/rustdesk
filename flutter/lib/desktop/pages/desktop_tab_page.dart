@@ -3,6 +3,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
+import 'package:flutter_hbb/desktop/widgets/liquid_glass.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -91,13 +92,45 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tabWidget = Container(
-        child: Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.background,
-            body: DesktopTab(
-              controller: tabController,
-              showTitle: true,
-            )));
+    final glass = LiquidGlassColors.of(context);
+    Widget buildRoundedFrame() {
+      return Obx(() {
+        final isSquare = stateGlobal.isMaximized.isTrue ||
+            stateGlobal.fullscreen.isTrue ||
+            kUseCompatibleUiMode;
+        final radius = isSquare ? BorderRadius.zero : BorderRadius.circular(12);
+        return ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              Scaffold(
+                backgroundColor: Theme.of(context).colorScheme.background,
+                body: DesktopTab(
+                  controller: tabController,
+                  showTitle: true,
+                ),
+              ),
+              if (!isSquare)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: glass.cardBorder,
+                          width: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      });
+    }
+
+    final tabWidget = buildRoundedFrame();
     return isMacOS || kUseCompatibleUiMode
         ? tabWidget
         : Obx(

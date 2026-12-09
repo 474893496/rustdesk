@@ -56,6 +56,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   final RxBool _block = false.obs;
 
   final GlobalKey _childKey = GlobalKey();
+  bool _windowSizedOnce = false;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +245,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   horizontal: 11, vertical: 3.5),
                               onTap: null,
                               child: Text(
-                                '极简被控端 · 无感直连已开启',
+                                '晚风吻尽，云卷云舒',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -572,16 +573,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             const SizedBox(height: 14),
 
                             // Bottom Ready Status Pill
-                            OnlineStatusWidget(
-                              onSvcStatusChanged: () {
-                                if (isInHomePage()) {
-                                  Future.delayed(
-                                      const Duration(milliseconds: 200), () {
-                                    _updateWindowSize();
-                                  });
-                                }
-                              },
-                            ),
+                            OnlineStatusWidget(),
                           ],
                         ),
                       ),
@@ -1239,15 +1231,21 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   _updateWindowSize() {
+    if (_windowSizedOnce) {
+      return;
+    }
     RenderObject? renderObject = _childKey.currentContext?.findRenderObject();
     if (renderObject == null) {
       return;
     }
     if (renderObject is RenderBox) {
       final size = renderObject.size;
-      if (size != imcomingOnlyHomeSize) {
-        imcomingOnlyHomeSize = size;
-        windowManager.setSize(getIncomingOnlyHomeSize());
+      if (size.width > 0 && size.height > 0) {
+        _windowSizedOnce = true;
+        if (size != imcomingOnlyHomeSize) {
+          imcomingOnlyHomeSize = size;
+          windowManager.setSize(getIncomingOnlyHomeSize());
+        }
       }
     }
   }
