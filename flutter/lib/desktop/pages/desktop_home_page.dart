@@ -1231,23 +1231,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   _updateWindowSize() {
-    if (_windowSizedOnce) {
-      return;
-    }
-    RenderObject? renderObject = _childKey.currentContext?.findRenderObject();
-    if (renderObject == null) {
-      return;
-    }
-    if (renderObject is RenderBox) {
-      final size = renderObject.size;
-      if (size.width > 0 && size.height > 0) {
-        _windowSizedOnce = true;
-        if (size != imcomingOnlyHomeSize) {
-          imcomingOnlyHomeSize = size;
-          windowManager.setSize(getIncomingOnlyHomeSize());
-        }
-      }
-    }
+    _windowSizedOnce = true;
   }
 
   @override

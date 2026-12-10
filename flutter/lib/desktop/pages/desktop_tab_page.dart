@@ -108,6 +108,7 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
                 body: DesktopTab(
                   controller: tabController,
                   showTitle: true,
+                  showMaximize: false,
                 ),
               ),
               if (!isSquare)
@@ -131,14 +132,6 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
     }
 
     final tabWidget = buildRoundedFrame();
-    return isMacOS || kUseCompatibleUiMode
-        ? tabWidget
-        : Obx(
-            () => DragToResizeArea(
-              resizeEdgeSize: stateGlobal.resizeEdgeSize.value,
-              enableResizeEdges: windowManagerEnableResizeEdges,
-              child: tabWidget,
-            ),
-          );
+    return tabWidget;
   }
 }
