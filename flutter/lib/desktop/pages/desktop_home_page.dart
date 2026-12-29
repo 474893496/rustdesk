@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
+import 'package:flutter_hbb/common/widgets/wanfeng_qr_connect.dart';
+import 'package:flutter_hbb/common/widgets/wanfeng_invite.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
@@ -350,6 +352,28 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                           color: c.accentBlue,
                                         ),
                                       ),
+                                      const SizedBox(width: 6),
+                                      LiquidGlassButton(
+                                        tooltip: '扫码连接二维码',
+                                        tone: GlassButtonTone.blue,
+                                        width: 34,
+                                        height: 34,
+                                        radius: 10,
+                                        padding: EdgeInsets.zero,
+                                        onTap: () {
+                                          showWanFengQrDialog(
+                                            context,
+                                            id: model.serverId.text,
+                                            password: model.serverPasswd.text,
+                                            title: '被控端扫码直连',
+                                          );
+                                        },
+                                        child: Icon(
+                                          Icons.qr_code_2_rounded,
+                                          size: 17,
+                                          color: c.accentBlue,
+                                        ),
+                                      ),
                                     ],
                                   ),
 
@@ -545,6 +569,41 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                       fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                       letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            LiquidGlassButton(
+                              tone: GlassButtonTone.blue,
+                              width: double.infinity,
+                              height: 34,
+                              radius: 11,
+                              padding: EdgeInsets.zero,
+                              onTap: () {
+                                showWanFengInviteDialog(
+                                  context,
+                                  myId: model.serverId.text,
+                                  password: model.serverPasswd.text,
+                                );
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.support_agent_rounded,
+                                    size: 15,
+                                    color: c.accentBlue,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '邀请远程协助',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: c.accentBlue,
+                                      letterSpacing: 0.3,
                                     ),
                                   ),
                                 ],
